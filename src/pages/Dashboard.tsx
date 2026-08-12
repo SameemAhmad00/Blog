@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
-import { collection, query, where, orderBy, getDocs, deleteDoc, doc } from "firebase/firestore";
+import { collection, query, where, getDocs, deleteDoc, doc } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../contexts/AuthContext";
-import { format } from "date-fns";
 import { Edit, Trash2, Eye, BarChart2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { ConfirmationModal } from "../components/Modal";
 import { DashboardSkeleton } from "../components/Skeleton";
+import { safeFormatDate } from "../lib/utils";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -37,7 +37,7 @@ export default function Dashboard() {
       const snapshot = await getDocs(q);
       const data = snapshot.docs
         .map((doc) => ({ id: doc.id, ...doc.data() }))
-        .sort((a: any, b: any) => b.createdAt - a.createdAt);
+        .sort((a: any, b: any) => (b.createdAt || 0) - (a.createdAt || 0));
       setBlogs(data);
     } catch (error) {
       console.error("Error fetching blogs:", error);
@@ -81,59 +81,59 @@ export default function Dashboard() {
       <div className="flex items-center justify-end">
         <Link
           to="/create"
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          className="rounded-full bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 shadow-sm"
         >
           Write a story
         </Link>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
+        <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
           <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Published</p>
           <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{publishedCount}</p>
         </div>
-        <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
+        <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
           <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Drafts</p>
           <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{draftCount}</p>
         </div>
-        <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
+        <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
           <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Views</p>
           <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{totalViews}</p>
         </div>
-        <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
+        <div className="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800">
           <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Likes</p>
           <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white">{totalLikes}</p>
         </div>
       </div>
 
-      <div className="rounded-xl bg-white shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800 overflow-hidden">
+      <div className="rounded-3xl bg-white shadow-sm border border-gray-100 dark:bg-gray-900 dark:border-gray-800 overflow-hidden">
         <div className="border-b border-gray-200 px-6 py-4 dark:border-gray-800">
-          <h2 className="text-lg font-medium text-gray-900 dark:text-white">Your Stories</h2>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Your Stories</h2>
         </div>
         <div className="divide-y divide-gray-200 dark:divide-gray-800">
           {blogs.length === 0 ? (
-            <div className="p-6 text-center text-gray-500 dark:text-gray-400">
+            <div className="p-8 text-center text-gray-500 dark:text-gray-400">
               You haven't written any stories yet.
             </div>
           ) : (
             blogs.map((blog) => (
               <div key={blog.id} className="flex items-center justify-between p-6 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                 <div className="flex-1 min-w-0 pr-4">
-                  <Link to={`/blog/${blog.slug}`} className="block focus:outline-none">
-                    <h3 className="text-lg font-medium text-gray-900 dark:text-white truncate">{blog.title || "Untitled Story"}</h3>
-                    <div className="mt-1 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                  <Link to={`/blog/${blog.slug || blog.id}`} className="block focus:outline-none">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate hover:text-indigo-600 transition-colors">{blog.title || "Untitled Story"}</h3>
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         blog.status === "published" 
                           ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" 
                           : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
                       }`}>
                         {blog.status}
                       </span>
-                      <span>{blog.createdAt ? format(new Date(blog.createdAt), "MMM d, yyyy") : "Unknown date"}</span>
+                      <span className="text-xs">{safeFormatDate(blog.createdAt)}</span>
                       {blog.status === "published" && (
                         <>
-                          <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> {blog.views || 0}</span>
-                          <span className="flex items-center gap-1"><BarChart2 className="h-3 w-3" /> {blog.likes || 0}</span>
+                          <span className="flex items-center gap-1 text-xs"><Eye className="h-3.5 w-3.5" /> {blog.views || 0}</span>
+                          <span className="flex items-center gap-1 text-xs"><BarChart2 className="h-3.5 w-3.5" /> {blog.likes || 0}</span>
                         </>
                       )}
                     </div>

@@ -3,10 +3,10 @@ import { Link, useNavigate } from "react-router";
 import { collection, query, getDocs, deleteDoc, doc, orderBy } from "firebase/firestore";
 import { db } from "../firebase";
 import { useAuth } from "../contexts/AuthContext";
-import { format } from "date-fns";
 import { Trash2, Eye, Users, FileText, Activity } from "lucide-react";
 import toast from "react-hot-toast";
 import { ConfirmationModal } from "../components/Modal";
+import { safeFormatDate } from "../lib/utils";
 
 export default function Admin() {
   const { user, profile, loading: authLoading } = useAuth();
@@ -287,17 +287,17 @@ export default function Admin() {
                   <div className="flex-1 min-w-0 pr-4">
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white truncate">{blog.title || "Untitled"}</h3>
                     <div className="mt-1 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                      <span>By {blog.authorName}</span>
+                      <span>By {blog.authorName || "Anonymous"}</span>
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                         blog.status === "published" ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
                       }`}>
                         {blog.status}
                       </span>
-                      <span>{blog.createdAt ? format(new Date(blog.createdAt), "MMM d, yyyy") : "Unknown date"}</span>
+                      <span>{safeFormatDate(blog.createdAt)}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Link to={`/blog/${blog.slug}`} className="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="View">
+                    <Link to={`/blog/${blog.slug || blog.id}`} className="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="View">
                       <Eye className="h-5 w-5" />
                     </Link>
                     <Link to={`/edit/${blog.id}`} className="p-2 text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" title="Edit">
@@ -325,7 +325,7 @@ export default function Admin() {
                       )}
                     </div>
                     <div>
-                      <h3 className="text-lg font-medium text-gray-900 dark:text-white truncate">{u.name}</h3>
+                      <h3 className="text-lg font-medium text-gray-900 dark:text-white truncate">{u.name || "Anonymous"}</h3>
                       <div className="mt-1 flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
                         <span>{u.email}</span>
                         <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -333,7 +333,7 @@ export default function Admin() {
                         }`}>
                           {u.role}
                         </span>
-                        <span>Joined {u.createdAt ? format(new Date(u.createdAt), "MMM d, yyyy") : "Unknown date"}</span>
+                        <span>Joined {safeFormatDate(u.createdAt)}</span>
                       </div>
                     </div>
                   </div>

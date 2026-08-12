@@ -40,12 +40,12 @@ export function Footer() {
               <div className="bg-indigo-600 rounded-xl p-1.5 group-hover:scale-110 transition-transform duration-300">
                 <BookOpen className="h-5 w-5 text-white" />
               </div>
-              <span className="text-xl font-serif font-bold tracking-tight text-gray-900 dark:text-white">
-                DevBlog
+              <span className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+                Fav Animals
               </span>
             </Link>
-            <p className="text-gray-500 dark:text-gray-400 max-w-xs leading-relaxed">
-              A space for developers to share their stories, learn from each other, and grow together. Join our community of 100k+ writers.
+            <p className="text-gray-500 dark:text-gray-400 max-w-xs leading-relaxed text-sm">
+              A modern publishing platform for writers, developers, and creators. Share your thoughts with the world.
             </p>
             <div className="flex items-center gap-4">
               {socialLinks.map((social) => (
@@ -73,7 +73,7 @@ export function Footer() {
                   <li key={link.name}>
                     <Link
                       to={link.href}
-                      className="text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                      className="text-sm text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
                     >
                       {link.name}
                     </Link>
@@ -86,12 +86,12 @@ export function Footer() {
 
         <div className="pt-8 border-t border-gray-100 dark:border-gray-900 flex flex-col md:flex-row items-center justify-between gap-6">
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            &copy; {currentYear} DevBlog. Built with passion for the developer community.
+            &copy; {currentYear} Fav Animals. All rights reserved.
           </p>
           <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
             <span>Made with</span>
             <Heart className="h-4 w-4 text-red-500 fill-current" />
-            <span>by Sameem</span>
+            <span>for creators worldwide</span>
           </div>
         </div>
       </div>
